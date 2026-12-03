@@ -1,0 +1,39 @@
+bundle:
+  name: high-needs-databricks-app
+
+variables:
+  app_name:
+    description: Databricks App name.
+    default: lead-high-needs-example
+  high_needs_workspace_source:
+    description: Workspace folder containing the packaged Databricks App source and built DuckDB mart.
+    default: /Workspace/Users/kcorwin@harmonycares.com/high_needs/databricks_app
+  sql_warehouse_id:
+    description: Optional SQL warehouse bound to the app as DATABRICKS_WAREHOUSE_ID.
+    default: a198dca258996e5a
+
+resources:
+  apps:
+    high_needs:
+      name: ${var.app_name}
+      description: High Needs Streamlit app from the Databricks-hosted high_needs assets.
+      source_code_path: ${var.high_needs_workspace_source}
+      config:
+        command: [streamlit, run, app/streamlit_app.py]
+        env:
+          - name: STREAMLIT_GATHER_USAGE_STATS
+            value: "false"
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.sql_warehouse_id}
+            permission: CAN_USE
+      compute_size: MEDIUM
+      lifecycle:
+        started: true
+
+targets:
+  uat:
+    default: true
+    workspace:
+      host: https://adb-3237539100923526.6.azuredatabricks.net
