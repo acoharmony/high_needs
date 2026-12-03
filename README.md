@@ -96,7 +96,7 @@ CCLF connector:
 
 ```yaml
 packages:
-  - git: "https://github.com/acoharmony/high_needs.git"
+  - git: "git@github.com:acoharmony/high_needs.git"
     revision: v0.1.1
 ```
 
@@ -140,15 +140,15 @@ identification logic and the review apps together.
 | Code-list notebook | http://localhost:2719 |
 
 ```bash
-docker pull ghcr.io/acoharmony/high-needs:0.1.1
+docker pull ghcr.io/acoharmony/high_needs:0.1.1
 docker run --rm \
   -p 127.0.0.1:8501:8501 \
   -p 127.0.0.1:2718:2718 \
   -p 127.0.0.1:2719:2719 \
-  ghcr.io/acoharmony/high-needs:0.1.1
+  ghcr.io/acoharmony/high_needs:0.1.1
 ```
 
-`ghcr.io/acoharmony/high-needs:latest` tracks this release. The host ports are
+`ghcr.io/acoharmony/high_needs:latest` tracks this release. The host ports are
 bound to `127.0.0.1`.
 
 To review a mart already built by this package in a Tuva project, mount that
@@ -162,7 +162,7 @@ docker run --rm \
   -p 127.0.0.1:2719:2719 \
   -e HIGH_NEEDS_DUCKDB=/data/high_needs.duckdb \
   -v /absolute/path/high_needs.duckdb:/data/high_needs.duckdb:ro \
-  ghcr.io/acoharmony/high-needs:0.1.1
+  ghcr.io/acoharmony/high_needs:0.1.1
 ```
 
 From a clone of this repo, the same image can be built locally:
