@@ -30,9 +30,9 @@ A person meets High Needs at a check when any one criterion holds.
 | --- | --- |
 | 1. Mobility | One inpatient claim, or two other claims on different dates, with an Appendix B Table B.1 diagnosis. Inpatient is bill-type prefix `11`, which is how the CCLF connector stores CMS claim type 60. Lookback is 12 months. |
 | 2. Frailty equipment | One claim with an Appendix B Table B.2 HCPCS code. Lookback is 60 months. |
-| 3. Kim frailty index | Supplied `kim_frailty_score` of 0.35 or greater. |
-| 4. A&D risk | Supplied `ad_risk_score` of 3.0 or greater, and the person is not ESRD at the check. |
-| 5. ESRD risk | Supplied `esrd_risk_score` of 0.35 or greater, and the person is ESRD at the check. |
+| 3. Kim frailty index | Kim claims-based frailty index of 0.35 or greater on the check's 12-month window. |
+| 4. A&D risk | Aged-and-disabled score of 3.0 or greater, and the person is not ESRD at the check. |
+| 5. ESRD risk | ESRD dialysis score of 0.35 or greater, and the person is ESRD at the check. |
 | 6. Moderate risk plus admissions | A&D score in `[2.0, 3.0)` or ESRD score in `[0.24, 0.35)`, on the model that matches ESRD status, plus two or more unplanned inpatient admissions. An unplanned admission is bill-type prefix `11` whose admit type is present and is not `3`. |
 | 7. SNF days | At least 45 distinct Medicare-covered days on bill-type prefix `21`, `22`, or `23`. |
 
@@ -49,41 +49,55 @@ for entitlement `2` or `3`.
 
 ## Risk scores
 
-Criteria 3, 4, 5, and 6 read one row per person, data source, and check date:
+Criteria 3, 4, 5, and 6 use scores this package calculates from Tuva
+`medical_claim` and `eligibility` for each observed check. Age is the age at
+the check date. The person is scored as a community continuing enrollee. The
+score kept for a criterion is the raw sum of relative factors for that model's
+published coefficients. A missing age or sex leaves the score row out, the
+criterion unmet, and `risk_score_status` equal to `not_supplied`.
 
-| Column | Meaning |
+| Score | Calculation on the check's 12-month diagnoses |
 | --- | --- |
-| `person_id` | Tuva person |
-| `data_source` | Tuva data source |
-| `check_date` | `YYYY-01-01`, `YYYY-04-01`, `YYYY-07-01`, or `YYYY-10-01` |
-| `ad_risk_score` | Aged-and-disabled score on that check's 12-month window |
-| `esrd_risk_score` | ESRD model score on that window |
-| `kim_frailty_score` | Kim claims-based frailty index |
+| Aged-and-disabled | The greater of the 2024 CMS-HCC V28 community continuing-enrollee raw sum and the CMMI HCC Concurrent Model V1 raw sum. V1 is the ACO REACH model built on V24 HCCs, with HCC 134 excluded. |
+| ESRD | The 2023 CMS-HCC ESRD dialysis model (Payment Year 2023 V24), raw sum. Criteria 5 and 6 read it when the person is ESRD at the check. |
+| Kim frailty index | The official claims-based frailty index. Distinct diseases in the 12-month window, intercept 0.10288, rounded to 6 places. A diagnosis on or after 2015-10-01 matches the ICD-10 table. An earlier diagnosis matches the ICD-9 table. A procedure matches when the code has length 5, its fifth character is not a letter, and it falls in a published range. |
 
-Point the package at that model from the root project:
+V28 and the ESRD model keep a diagnosis from an inpatient bill type `11` or
+`41` with no procedure screen. An outpatient bill type `12`, `13`, `43`, `71`,
+`73`, `76`, `77`, or `85`, and a professional claim with no bill type, keep
+their diagnoses when one line on the claim has a CPT/HCPCS code on the list
+for that service year (or the earliest list, when the service year is earlier
+than every published list). Frequency digit `8` drops the claim. Tuva
+`medical_claim` carries `hcpcs_code` and no CMS specialty, so the concurrent
+model uses this same CPT/HCPCS filter. The Kim index reads every claim in the
+12-month window.
+
+V28 uses the community segment for full-benefit dual (`02`, `04`, `08`),
+partial-benefit dual (`01`, `03`, `05`, `06`), or non-dual, and aged when the
+age is 65 or over. The ESRD model adds the full-benefit or partial-benefit
+interaction, the originally disabled term, and the originally ESRD term when
+those enrollment fields say so. Long-term institutional status is not on the
+Tuva claim, and the four post-graft indicators stay off.
+
+To replace the calculation with scores you already have, point the package at
+that model from the root project. The model has one row per person, data
+source, and check date, with `ad_risk_score`, `esrd_risk_score`, and
+`kim_frailty_score`.
 
 ```yaml
 vars:
   high_needs_risk_scores_override: "{{ ref('my_high_needs_risk_scores') }}"
 ```
 
-A missing score leaves that criterion unmet and sets `risk_score_status` to
-`not_supplied`. Claims criteria still evaluate. The score has to be the one
-for that check's lookback. A calendar-year CMS-HCC score is a different window.
-
-The Kim index, the CMMI concurrent model, and the ESRD risk model are inputs
-here. Tuva `cms_hcc` remains the CMS-HCC V28 engine when you choose to build
-the aged-and-disabled score from it on the check window.
-
 ## Install
 
-Release `v0.1.0`. In the root project that already installs Tuva Core from the
+Release `v0.1.1`. In the root project that already installs Tuva Core from the
 CCLF connector:
 
 ```yaml
 packages:
   - git: "https://github.com/acoharmony/high_needs.git"
-    revision: v0.1.0
+    revision: v0.1.1
 ```
 
 ```bash
@@ -126,12 +140,12 @@ identification logic and the review apps together.
 | Code-list notebook | http://localhost:2719 |
 
 ```bash
-docker pull ghcr.io/acoharmony/high-needs:0.1.0
+docker pull ghcr.io/acoharmony/high-needs:0.1.1
 docker run --rm \
   -p 127.0.0.1:8501:8501 \
   -p 127.0.0.1:2718:2718 \
   -p 127.0.0.1:2719:2719 \
-  ghcr.io/acoharmony/high-needs:0.1.0
+  ghcr.io/acoharmony/high-needs:0.1.1
 ```
 
 `ghcr.io/acoharmony/high-needs:latest` tracks this release. The host ports are
@@ -148,7 +162,7 @@ docker run --rm \
   -p 127.0.0.1:2719:2719 \
   -e HIGH_NEEDS_DUCKDB=/data/high_needs.duckdb \
   -v /absolute/path/high_needs.duckdb:/data/high_needs.duckdb:ro \
-  ghcr.io/acoharmony/high-needs:0.1.0
+  ghcr.io/acoharmony/high-needs:0.1.1
 ```
 
 From a clone of this repo, the same image can be built locally:
@@ -182,9 +196,12 @@ uv run marimo run app/notebooks/code_lists.py
 and checks the criteria, the lookback dates, the quarterly observation rule,
 and the sticky beneficiary flag. The fixture also covers each ESRD signal
 (Medicare status `11`, `21`, and `31`, original reason `2` and `3`) and the
-bill-type and admit-type normalizations. `uv run pytest` checks that the
-Streamlit app and the notebooks read that mart. It rebuilds the mart from the
-seed scores, with those scores withheld, and with an April alignment. Pytest
+bill-type and admit-type normalizations. The default build passes a fixture
+score override so those identification checks stay on the supplied scores.
+`assert_calculated_risk_scores` reads the calculated V28, concurrent, ESRD,
+and Kim scores directly. `uv run pytest` checks that the Streamlit app and
+the notebooks read the mart. It rebuilds the mart on the calculated scores,
+with the sample-score var set either way, and with an April alignment. Pytest
 fails below 100% branch coverage of the review apps.
 
 ```bash

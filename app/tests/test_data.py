@@ -72,7 +72,7 @@ def _check_frame(include_optional: bool) -> str:
 
 
 def test_package_version_reads_quotes_and_falls_back(monkeypatch, tmp_path: Path) -> None:
-    assert package_version() == "0.1.0"
+    assert package_version() == "0.1.1"
 
     quoted = tmp_path / "quoted"
     _write_project(quoted, "name: high_needs\nversion: '0.2.0'\n")

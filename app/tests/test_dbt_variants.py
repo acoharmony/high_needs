@@ -9,6 +9,7 @@ from pathlib import Path
 
 import duckdb
 import pandas as pd
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 INTEGRATION = ROOT / "integration_tests"
@@ -59,39 +60,44 @@ def _high_needs(database: Path) -> set[str]:
     return set(people.loc[people["high_needs"], "person_id"])
 
 
-def test_sample_scores_match_the_override(tmp_path: Path) -> None:
-    override = tmp_path / "override.duckdb"
+CALCULATED_HIGH_NEEDS = {
+    "inpatient_mobility",
+    "two_dates_mobility",
+    "one_date_mobility",
+    "frailty_dme",
+    "snf_50",
+    "snf_10",
+    "esrd_high",
+    "kim_below",
+    "july_only",
+}
+
+
+def test_null_override_calculates_risk_scores(tmp_path: Path) -> None:
     sample = tmp_path / "sample.duckdb"
-    withheld = tmp_path / "withheld.duckdb"
-    _build(override, "{high_needs_include_sample_scores: false}")
+    calculated = tmp_path / "calculated.duckdb"
     _build(
         sample,
         "{high_needs_risk_scores_override: null, high_needs_include_sample_scores: true}",
+        exclude_default_assertions=True,
     )
     _build(
-        withheld,
+        calculated,
         "{high_needs_risk_scores_override: null, high_needs_include_sample_scores: false}",
         exclude_default_assertions=True,
     )
 
-    assert _high_needs(sample) == _high_needs(override)
-    sample_checks = _frame(sample, "main_high_needs", "criteria_by_check")
-    supplied = sample_checks[
-        (sample_checks["person_id"] == "high_risk")
-        & (sample_checks["check_date"].astype(str).str.startswith("2027-01-01"))
+    assert _high_needs(sample) == CALCULATED_HIGH_NEEDS
+    assert _high_needs(calculated) == CALCULATED_HIGH_NEEDS
+    checks = _frame(calculated, "main_high_needs", "criteria_by_check")
+    january = checks[
+        (checks["person_id"] == "high_risk")
+        & (checks["check_date"].astype(str).str.startswith("2027-01-01"))
     ]
-    assert supplied["risk_score_status"].tolist() == ["supplied"]
-
-    assert _high_needs(withheld) == {
-        "inpatient_mobility",
-        "two_dates_mobility",
-        "frailty_dme",
-        "snf_50",
-        "july_only",
-    }
-    withheld_checks = _frame(withheld, "main_high_needs", "criteria_by_check")
-    withheld_risk = withheld_checks[withheld_checks["person_id"] == "high_risk"]
-    assert set(withheld_risk["risk_score_status"]) == {"not_supplied"}
+    assert january["risk_score_status"].tolist() == ["supplied"]
+    assert january["ad_risk_score"].iloc[0] == pytest.approx(0.345)
+    assert january["esrd_risk_score"].iloc[0] == pytest.approx(0.569)
+    assert january["kim_frailty_score"].iloc[0] == pytest.approx(0.10288)
 
 
 def test_april_alignment_skips_the_january_check(tmp_path: Path) -> None:

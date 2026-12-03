@@ -25,9 +25,10 @@ seeds:
 
   - name: high_needs__risk_score_input
     description: >
-      Optional scores for criteria 3, 4, 5, and 6. Rows with row_kind sample
-      are fixture rows and are excluded unless high_needs_include_sample_scores
-      is true. Supply a real score model through high_needs_risk_scores_override.
+      Example score rows. The package calculates criteria 3, 4, 5, and 6 from
+      Tuva claims. Point high_needs_risk_scores_override at a model with this
+      grain to replace that calculation. The sample rows are an example of
+      that override, not the default.
     columns:
       - name: person_id
       - name: data_source

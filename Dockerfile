@@ -3,6 +3,10 @@
 # review apps together. uv installs the same lockfile the tests use.
 FROM python:3.12-slim-bookworm
 
+LABEL org.opencontainers.image.source=https://github.com/acoharmony/high_needs \
+    org.opencontainers.image.version=0.1.1 \
+    org.opencontainers.image.description="LEAD High Needs identification on a Tuva Medicare ACO population"
+
 COPY --from=ghcr.io/astral-sh/uv:0.10.0 /uv /uvx /bin/
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

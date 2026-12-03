@@ -1,5 +1,5 @@
 name: high_needs
-version: 0.1.0
+version: 0.1.1
 config-version: 2
 require-dbt-version: [">=1.8.0", "<3.0.0"]
 profile: default
@@ -18,7 +18,7 @@ vars:
   high_needs_performance_year: 2027
   # 1 for a January alignment, 4 for a hybrid April alignment.
   high_needs_alignment_month: 1
-  # Sample rows in high_needs__risk_score_input stay out of a real run.
+  # Accepted so an older --vars file still parses. Calculated scores do not read it.
   high_needs_include_sample_scores: false
 
 models:
@@ -38,3 +38,48 @@ seeds:
         ad_risk_score: double
         esrd_risk_score: double
         kim_frailty_score: double
+    high_needs__factor:
+      +column_types:
+        model: varchar
+        variable: varchar
+        segment: varchar
+        relative_factor: double
+        payment_hcc: integer
+        lt65_hcc: integer
+    high_needs__icd_cc:
+      +column_types:
+        model: varchar
+        icd10_code: varchar
+        cc: integer
+    high_needs__mce_age:
+      +column_types:
+        model: varchar
+        icd10_code: varchar
+        min_age: integer
+        max_age: integer
+    high_needs__hcc_edit:
+      +column_types:
+        model: varchar
+        icd10_code: varchar
+        min_age: integer
+        max_age: integer
+        sex: varchar
+        cc: integer
+    high_needs__eligible_hcpcs:
+      +column_types:
+        list_year: integer
+        hcpcs_code: varchar
+    high_needs__kim_dx:
+      +column_types:
+        icd_version: integer
+        dx: varchar
+        disease_number: integer
+    high_needs__kim_px:
+      +column_types:
+        range_start: varchar
+        range_stop: varchar
+        disease_number: integer
+    high_needs__kim_weight:
+      +column_types:
+        disease_number: integer
+        weight: double

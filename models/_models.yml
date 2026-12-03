@@ -6,8 +6,9 @@ models:
       One row per aligned person, data source, and observed High Needs check.
       A beneficiary meets High Needs at a check by any one of the seven LEAD
       section 2.5 criteria. Claims criteria are computed from Tuva core medical
-      claims. Risk-score criteria use supplied scores and stay unmet when no
-      score is supplied for that check.
+      claims. Risk-score criteria use the scores this package calculates for
+      the check, unless high_needs_risk_scores_override replaces them. A
+      criterion stays unmet when that check has no score row.
     columns:
       - name: person_id
         tests: [not_null]
@@ -21,6 +22,14 @@ models:
         tests: [not_null]
       - name: risk_score_status
         description: supplied when a risk-score row matches the check, not_supplied otherwise.
+
+  - name: high_needs__risk_score
+    description: >
+      One row per person, data source, and check when age and sex are known.
+      ad_risk_score is the greater of the 2024 CMS-HCC V28 community
+      continuing-enrollee raw sum and the CMMI concurrent V1 raw sum.
+      esrd_risk_score is the 2023 CMS-HCC ESRD dialysis raw sum. kim_frailty_score
+      is the Kim claims-based frailty index on the 12-month window.
 
   - name: high_needs__beneficiary
     description: >
