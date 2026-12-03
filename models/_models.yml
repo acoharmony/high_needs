@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: high_needs__criteria_by_check
+    description: >
+      One row per aligned person, data source, and observed High Needs check.
+      A beneficiary meets High Needs at a check by any one of the seven LEAD
+      section 2.5 criteria. Claims criteria are computed from Tuva core medical
+      claims. Risk-score criteria use supplied scores and stay unmet when no
+      score is supplied for that check.
+    columns:
+      - name: person_id
+        tests: [not_null]
+      - name: data_source
+        tests: [not_null]
+      - name: check_date
+        tests: [not_null]
+      - name: check_basis
+        tests: [not_null]
+      - name: criteria_any_met
+        tests: [not_null]
+      - name: risk_score_status
+        description: supplied when a risk-score row matches the check, not_supplied otherwise.
+
+  - name: high_needs__beneficiary
+    description: >
+      One row per aligned person and data source. High Needs stays on for the
+      performance year once any observed check meets a criterion. The first
+      check date is the earliest such check.
+    columns:
+      - name: person_id
+        tests: [not_null]
+      - name: data_source
+        tests: [not_null]
+      - name: high_needs
+        tests: [not_null]
+      - name: checks_evaluated
+        tests: [not_null]

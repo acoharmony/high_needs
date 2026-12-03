@@ -1,0 +1,47 @@
+version: 2
+
+seeds:
+  - name: high_needs__mobility_icd10
+    description: >
+      Appendix B Table B.1 mobility-impairment ICD-10 codes, stored without
+      periods. Any code in the table satisfies the mobility test. Category is
+      the table's condition group.
+    columns:
+      - name: category
+        tests: [not_null]
+      - name: icd10_code
+        tests: [not_null, unique]
+
+  - name: high_needs__frailty_hcpcs
+    description: >
+      Appendix B Table B.2 hospital-bed and transfer-equipment HCPCS codes.
+      One claim with any of these codes during the 60-month lookback meets
+      the frailty-equipment criterion.
+    columns:
+      - name: category
+        tests: [not_null]
+      - name: hcpcs_code
+        tests: [not_null, unique]
+
+  - name: high_needs__risk_score_input
+    description: >
+      Optional scores for criteria 3, 4, 5, and 6. Rows with row_kind sample
+      are fixture rows and are excluded unless high_needs_include_sample_scores
+      is true. Supply a real score model through high_needs_risk_scores_override.
+    columns:
+      - name: person_id
+      - name: data_source
+      - name: check_date
+      - name: ad_risk_score
+        description: Aged-and-disabled score for the check's 12-month window. CMS-HCC V28 or the CMMI concurrent model; either score may be passed.
+      - name: esrd_risk_score
+        description: ESRD model score for the same window.
+      - name: kim_frailty_score
+        description: Kim claims-based frailty index. Criterion 3 is a score of 0.35 or greater.
+      - name: row_kind
+
+  - name: high_needs__day_offset
+    description: Day offsets 0 through 366 used to count distinct Medicare-covered SNF days.
+    columns:
+      - name: day_offset
+        tests: [not_null, unique]

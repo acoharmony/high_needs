@@ -1,0 +1,62 @@
+category,hcpcs_code,long_descriptor
+Transfer Equipment,E0172,"Seat lift mechanism placed over or on top of toilet, any type"
+Transfer Equipment,E0621,"Sling or seat, patient lift, canvas, or nylon"
+Transfer Equipment,E0625,"Patient lift, bathroom or toilet, not otherwise classified"
+Transfer Equipment,E0627,"Seat lift mechanism, electric, any type"
+Transfer Equipment,E0628,Separate seat lift mechanism for use with patient owned furniture-electric
+Transfer Equipment,E0629,"Seat lift mechanism, non-electric, any type"
+Transfer Equipment,E0630,
+Transfer Equipment,E0635,"Patient lift, electric with seat or sling"
+Transfer Equipment,E0636,
+Transfer Equipment,E0637,
+Transfer Equipment,E0638,
+Transfer Equipment,E0639,
+Transfer Equipment,E0640,"Patient lift, fixed system, includes all components/accessories"
+Transfer Equipment,E0641,
+Transfer Equipment,E0642,
+Transfer Equipment,E0700,"Safety equipment, device or accessory, any type"
+Transfer Equipment,E0705,"Transfer device, any type, each"
+Transfer Equipment,E0710,"Restraints, any type (body, chest, wrist, or ankle)"
+Transfer Equipment,E0910,"Trapeze bars, aka patient helper, attached to bed, with grab bar"
+Transfer Equipment,E0911,
+Transfer Equipment,E0912,
+Transfer Equipment,E0940,"Trapeze bar, free standing, complete with grab bar"
+Transfer Equipment,E1035,
+Transfer Equipment,E1036,
+Hospital Bed,E0194,Air fluidized bed
+Hospital Bed,E0250,"Hospital bed, fixed height, with any type side rails, with mattress"
+Hospital Bed,E0251,"Hospital bed, fixed height, with any type side rails, without mattress"
+Hospital Bed,E0255,"Hospital bed, variable height, hi-lo, with any type side rails, with mattress"
+Hospital Bed,E0256,
+Hospital Bed,E0260,
+Hospital Bed,E0261,
+Hospital Bed,E0265,
+Hospital Bed,E0266,
+Hospital Bed,E0270,
+Hospital Bed,E0271,"Mattress, innerspring"
+Hospital Bed,E0272,"Mattress, foam rubber"
+Hospital Bed,E0273,Bed board
+Hospital Bed,E0274,Over-bed table
+Hospital Bed,E0277,Powered pressure-reducing air mattress
+Hospital Bed,E0280,"Bed cradle, any type"
+Hospital Bed,E0290,"Hospital bed, fixed height, without side rails, with mattress"
+Hospital Bed,E0291,"Hospital bed, fixed height, without side rails, without mattress"
+Hospital Bed,E0292,"Hospital bed, variable height, hi-lo, without side rails, with mattress"
+Hospital Bed,E0293,"Hospital bed, variable height, hi-lo, without side rails, without mattress"
+Hospital Bed,E0294,
+Hospital Bed,E0295,
+Hospital Bed,E0296,
+Hospital Bed,E0297,
+Hospital Bed,E0301,"350 pounds, but less than or equal to 600 pounds, with any type side rails,"
+Hospital Bed,E0302,
+Hospital Bed,E0303,"350 pounds, but less than or equal to 600 pounds, with any type side rails,"
+Hospital Bed,E0304,
+Hospital Bed,E0305,"Bed side rails, half length"
+Hospital Bed,E0310,"Bed side rails, full length"
+Hospital Bed,E0315,"Bed accessory: board, table, or support device, any type"
+Hospital Bed,E0316,"Safety enclosure frame/canopy for use with hospital bed, any type"
+Hospital Bed,E0370,Air pressure elevator for heel
+Hospital Bed,E0371,
+Hospital Bed,E0372,"Powered air overlay for mattress, standard mattress length and width"
+Hospital Bed,E0373,Nonpowered advanced pressure-reducing mattress
+Hospital Bed,E0462,Rocking bed with or without side rails

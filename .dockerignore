@@ -1,0 +1,15 @@
+.git
+.venv
+venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+target
+**/target
+**/dbt_packages
+**/logs
+**/*.duckdb
+**/*.duckdb.wal
+**/.user.yml
+**/package-lock.yml
+**/.streamlit/secrets.toml

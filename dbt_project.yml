@@ -1,0 +1,40 @@
+name: high_needs
+version: 0.1.0
+config-version: 2
+require-dbt-version: [">=1.8.0", "<3.0.0"]
+profile: default
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  # Performance year whose quarterly checks are evaluated. One year per run.
+  high_needs_performance_year: 2027
+  # 1 for a January alignment, 4 for a hybrid April alignment.
+  high_needs_alignment_month: 1
+  # Sample rows in high_needs__risk_score_input stay out of a real run.
+  high_needs_include_sample_scores: false
+
+models:
+  high_needs:
+    +materialized: view
+    +tags: [high_needs]
+    final:
+      +materialized: table
+
+seeds:
+  high_needs:
+    high_needs__day_offset:
+      +column_types:
+        day_offset: integer
+    high_needs__risk_score_input:
+      +column_types:
+        ad_risk_score: double
+        esrd_risk_score: double
+        kim_frailty_score: double

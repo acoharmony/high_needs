@@ -1,0 +1,8 @@
+default:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('HIGH_NEEDS_DUCKDB', 'high_needs_integration.duckdb') }}"
+      schema: main
+      threads: 4

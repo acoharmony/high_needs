@@ -1,0 +1,8 @@
+person_id,data_source,check_date,ad_risk_score,esrd_risk_score,kim_frailty_score,row_kind
+unplanned_two,cclf,2027-01-01,2.5,,,sample
+unplanned_two,cclf,2027-04-01,2.5,,,sample
+unplanned_two,cclf,2027-07-01,2.5,,,sample
+high_risk,cclf,2027-01-01,3.0,,,sample
+esrd_high,cclf,2027-01-01,9.0,0.40,,sample
+kim,cclf,2027-01-01,,,0.35,sample
+kim_below,cclf,2027-01-01,,,0.349,sample

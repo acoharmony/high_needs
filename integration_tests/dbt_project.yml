@@ -1,0 +1,24 @@
+name: high_needs_integration_tests
+version: 0.1.0
+config-version: 2
+profile: default
+
+model-paths: ["models"]
+test-paths: ["tests"]
+clean-targets:
+  - "target"
+  - "dbt_packages"
+  - "high_needs_integration.duckdb"
+
+vars:
+  high_needs_performance_year: 2027
+  high_needs_alignment_month: 1
+  high_needs_include_sample_scores: false
+  high_needs_risk_scores_override: "{{ ref('fixture_risk_scores') }}"
+
+models:
+  high_needs_integration_tests:
+    +materialized: table
+
+flags:
+  require_ref_searches_node_package_before_root: true
