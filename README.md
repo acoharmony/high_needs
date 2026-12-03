@@ -77,11 +77,13 @@ the aged-and-disabled score from it on the check window.
 
 ## Install
 
-In the root project that already installs Tuva Core from the CCLF connector:
+Release `v0.1.0`. In the root project that already installs Tuva Core from the
+CCLF connector:
 
 ```yaml
 packages:
-  - local: /path/to/hn
+  - git: "https://github.com/acoharmony/high_needs.git"
+    revision: v0.1.0
 ```
 
 ```bash
@@ -124,18 +126,39 @@ identification logic and the review apps together.
 | Code-list notebook | http://localhost:2719 |
 
 ```bash
-docker build -t high-needs .
-docker run --rm -p 8501:8501 -p 2718:2718 -p 2719:2719 high-needs
+docker pull ghcr.io/acoharmony/high-needs:0.1.0
+docker run --rm \
+  -p 127.0.0.1:8501:8501 \
+  -p 127.0.0.1:2718:2718 \
+  -p 127.0.0.1:2719:2719 \
+  ghcr.io/acoharmony/high-needs:0.1.0
 ```
+
+`ghcr.io/acoharmony/high-needs:latest` tracks this release. The host ports are
+bound to `127.0.0.1`.
 
 To review a mart already built by this package in a Tuva project, mount that
 DuckDB file. The file needs `beneficiary`, `criteria_by_check`, and the code
 list seeds.
 
 ```bash
-docker run --rm -p 8501:8501 -p 2718:2718 -p 2719:2719 \
+docker run --rm \
+  -p 127.0.0.1:8501:8501 \
+  -p 127.0.0.1:2718:2718 \
+  -p 127.0.0.1:2719:2719 \
   -e HIGH_NEEDS_DUCKDB=/data/high_needs.duckdb \
   -v /absolute/path/high_needs.duckdb:/data/high_needs.duckdb:ro \
+  ghcr.io/acoharmony/high-needs:0.1.0
+```
+
+From a clone of this repo, the same image can be built locally:
+
+```bash
+docker build -t high-needs .
+docker run --rm \
+  -p 127.0.0.1:8501:8501 \
+  -p 127.0.0.1:2718:2718 \
+  -p 127.0.0.1:2719:2719 \
   high-needs
 ```
 
